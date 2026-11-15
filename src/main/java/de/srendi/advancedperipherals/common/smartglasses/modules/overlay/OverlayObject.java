@@ -509,7 +509,27 @@ public abstract class OverlayObject implements IDynamicLuaObject {
     public interface FieldLerper<T> {
         T calc(T old, T target, float alpha);
 
-        FieldLerper<Float> FLOAT = new FieldLerper<Float>() {
+        FieldLerper<Float> FLOAT = (old, target, alpha) -> {
+            if (alpha == 0) {
+                return old;
+            }
+            if (alpha == 1) {
+                return target;
+            }
+            return Mth.lerp(alpha, old, target);
+        };
+
+        FieldLerper<Double> DOUBLE = (old, target, alpha) -> {
+            if (alpha == 0) {
+                return old;
+            }
+            if (alpha == 1) {
+                return target;
+            }
+            return Mth.lerp(alpha, old, target);
+        };
+
+        record ContinousFloatLerper(float min, float max) implements FieldLerper<Float> {
             @Override
             public Float calc(Float old, Float target, float alpha) {
                 if (alpha == 0) {
@@ -518,11 +538,12 @@ public abstract class OverlayObject implements IDynamicLuaObject {
                 if (alpha == 1) {
                     return target;
                 }
-                return Mth.lerp(alpha, old, target);
+                float range = max - min;
+                return old + alpha * (((target - old - min) % range + range) % range + min);
             }
-        };
+        }
 
-        FieldLerper<Double> DOUBLE = new FieldLerper<Double>() {
+        record ContinousDoubleLerper(double min, double max) implements FieldLerper<Double> {
             @Override
             public Double calc(Double old, Double target, float alpha) {
                 if (alpha == 0) {
@@ -531,40 +552,9 @@ public abstract class OverlayObject implements IDynamicLuaObject {
                 if (alpha == 1) {
                     return target;
                 }
-                return Mth.lerp(alpha, old, target);
+                double range = max - min;
+                return old + alpha * (((target - old - min) % range + range) % range + min);
             }
-        };
-
-        static FieldLerper<Float> continousFloat(float min, float max) {
-            float range = max - min;
-            return new FieldLerper<Float>() {
-                @Override
-                public Float calc(Float old, Float target, float alpha) {
-                    if (alpha == 0) {
-                        return old;
-                    }
-                    if (alpha == 1) {
-                        return target;
-                    }
-                    return old + alpha * (((target - old - min) % range + range) % range + min);
-                }
-            };
-        }
-
-        static FieldLerper<Double> continousDouble(double min, double max) {
-            double range = max - min;
-            return new FieldLerper<Double>() {
-                @Override
-                public Double calc(Double old, Double target, float alpha) {
-                    if (alpha == 0) {
-                        return old;
-                    }
-                    if (alpha == 1) {
-                        return target;
-                    }
-                    return old + alpha * (((target - old - min) % range + range) % range + min);
-                }
-            };
         }
     }
 

@@ -39,7 +39,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 public class MEBridgeEntity extends PeripheralBlockEntity<MEBridgePeripheral> implements IActionSource, IGridConnectedBlockEntity, ICraftingSimulationRequester, ICraftingRequester {
 
@@ -205,7 +204,7 @@ public class MEBridgeEntity extends PeripheralBlockEntity<MEBridgePeripheral> im
         return jobs.values().stream()
             .filter(BasicCraftJob::isCraftingStarted)
             .map(AECraftJob::getJobLink)
-            .collect(Collectors.toCollection(ImmutableSet::of));
+            .collect(ImmutableSet.toImmutableSet());
     }
 
     @Override

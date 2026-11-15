@@ -61,10 +61,10 @@ public class FloatingNumberType implements PropertyType<Number, FloatingNumberPr
             return null;
         }
         if (type == Float.TYPE || type == Float.class) {
-            return continous ? OverlayObject.FieldLerper.continousFloat((float) min, (float) max) : OverlayObject.FieldLerper.FLOAT;
+            return continous ? new OverlayObject.FieldLerper.ContinousFloatLerper((float) min, (float) max) : OverlayObject.FieldLerper.FLOAT;
         }
         if (type == Double.TYPE || type == Double.class) {
-            return continous ? OverlayObject.FieldLerper.continousDouble(min, max) : OverlayObject.FieldLerper.DOUBLE;
+            return continous ? new OverlayObject.FieldLerper.ContinousDoubleLerper(min, max) : OverlayObject.FieldLerper.DOUBLE;
         }
         return null;
     }
