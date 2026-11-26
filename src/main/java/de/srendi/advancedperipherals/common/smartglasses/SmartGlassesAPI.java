@@ -499,7 +499,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
                     if (destroySpeed < 0) {
                         return MethodResult.of(null, "UNBREAKABLE_BLOCK");
                     }
-                    if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state) || tool.getItem().canAttackBlock(state, level, target, targetPlayer)) {
+                    if (state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state) || !tool.getItem().canAttackBlock(state, level, target, targetPlayer)) {
                         return MethodResult.of(null, "INCORRECT_TOOL");
                     }
 
