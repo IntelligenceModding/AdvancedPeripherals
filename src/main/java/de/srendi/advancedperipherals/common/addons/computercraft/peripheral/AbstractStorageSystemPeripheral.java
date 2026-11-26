@@ -815,7 +815,7 @@ public abstract class AbstractStorageSystemPeripheral<O extends IStorageSystemPe
         return MethodResult.of(this.isCraftableImpl(parsedFilter.left()));
     }
 
-    public abstract MethodResult isCraftingImpl(IArguments arguments, GenericFilter<?> filter) throws LuaException;
+    public abstract boolean isCraftingImpl(IArguments arguments, GenericFilter<?> filter) throws LuaException;
 
     @LuaFunction(mainThread = true)
     public final MethodResult isCrafting(IArguments arguments) throws LuaException {

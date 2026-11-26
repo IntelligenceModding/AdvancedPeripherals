@@ -524,12 +524,12 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    public MethodResult isCraftingImpl(IArguments arguments, GenericFilter<?> filter) throws LuaException {
+    public boolean isCraftingImpl(IArguments arguments, GenericFilter<?> filter) throws LuaException {
         String cpuName = arguments.optString(1, "");
 
         ICraftingService grid = node.getGrid().getService(ICraftingService.class);
         ICraftingCPU craftingCPU = AEApi.getCraftingCPU(node, cpuName);
-        return MethodResult.of(AEApi.isCrafting(grid, filter, craftingCPU));
+        return AEApi.isCrafting(grid, filter, craftingCPU);
     }
 
     @Override

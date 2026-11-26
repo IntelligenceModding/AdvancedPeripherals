@@ -336,15 +336,15 @@ public class RSBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
     }
 
     @Override
-    public MethodResult isCraftingImpl(IArguments arguments, GenericFilter<?> filter) throws LuaException {
+    public boolean isCraftingImpl(IArguments arguments, GenericFilter<?> filter) throws LuaException {
         AutocraftingNetworkComponent craftingManager = getComponent(AutocraftingNetworkComponent.class);
 
         for (TaskStatus status : craftingManager.getStatuses()) {
             if (filter.testRS(new ResourceAmount(status.info().resource(), 1))) {
-                return MethodResult.of(true);
+                return true;
             }
         }
-        return MethodResult.of(false);
+        return false;
     }
 
     @Override
