@@ -30,27 +30,27 @@ public abstract class RenderableObject extends OverlayObject {
 
     @FloatingNumberProperty(lerp = true)
     public float x = 0;
-    private float xLast = 0;
+    private float xLast;
 
     @FloatingNumberProperty(lerp = true)
     public float y = 0;
-    private float yLast = 0;
+    private float yLast;
 
     @FloatingNumberProperty(lerp = true)
     public float z = 0;
-    private float zLast = 0;
+    private float zLast;
 
     @FloatingNumberProperty(min = 0, max = 360, continous = true, lerp = true)
     public float rotX = 0;
-    private float rotXLast = 0;
+    private float rotXLast;
 
     @FloatingNumberProperty(min = 0, max = 360, continous = true, lerp = true)
     public float rotY = 0;
-    private float rotYLast = 0;
+    private float rotYLast;
 
     @FloatingNumberProperty(min = 0, max = 360, continous = true, lerp = true)
     public float rotZ = 0;
-    private float rotZLast = 0;
+    private float rotZLast;
 
     private Quaternionf cachedRotation = null;
     private float cachedRotX;

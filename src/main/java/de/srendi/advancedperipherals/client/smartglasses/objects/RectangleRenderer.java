@@ -10,14 +10,15 @@ import org.joml.Matrix4f;
 
 public class RectangleRenderer extends Simple2DObjectRenderer<RectangleObject> {
     @Override
-    protected void render(RectangleObject obj, GuiGraphics gui, DeltaTracker partialTick, boolean is3D) {
+    protected void render(RectangleObject obj, GuiGraphics gui, DeltaTracker partialTickTraker, boolean is3D) {
         if (obj.sizeX == 0 || obj.sizeY == 0) {
             return;
         }
 
         VertexConsumer bufferBuilder = gui.bufferSource().getBuffer(APRenderTypes.QUADS_2D);
+        float partialTick = partialTickTraker.getGameTimeDeltaPartialTick(true);
 
-        float w2 = obj.sizeX / 2, h2 = obj.sizeY / 2;
+        float w2 = obj.getSizeX(partialTick) / 2, h2 = obj.getSizeY(partialTick) / 2;
         float r = RenderUtil.getRed(obj.color), g = RenderUtil.getGreen(obj.color), b = RenderUtil.getBlue(obj.color), a = obj.opacity;
 
         Matrix4f matrix = gui.pose().last().pose();

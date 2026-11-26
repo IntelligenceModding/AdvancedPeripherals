@@ -15,6 +15,7 @@ public class BoxRenderer extends Simple2DObjectRenderer<BoxObject> {
     @Override
     protected void render(BoxObject box, GuiGraphics gui, DeltaTracker partialTickTraker, boolean is3D) {
         VertexConsumer bufferBuilder = gui.bufferSource().getBuffer(APRenderTypes.QUADS_3D_MAP.apply(box));
+        float partialTick = partialTickTraker.getGameTimeDeltaPartialTick(true);
 
         Vector4f color = new Vector4f(RenderUtil.getRed(box.color), RenderUtil.getGreen(box.color), RenderUtil.getBlue(box.color), box.opacity);
 
@@ -23,7 +24,7 @@ public class BoxRenderer extends Simple2DObjectRenderer<BoxObject> {
             bufferBuilder,
             FULL_BRIGHT,
             color,
-            new Vector3f(box.sizeX, box.sizeY, box.sizeZ)
+            new Vector3f(box.getSizeX(partialTick), box.getSizeY(partialTick), box.getSizeZ(partialTick))
         );
     }
 }
