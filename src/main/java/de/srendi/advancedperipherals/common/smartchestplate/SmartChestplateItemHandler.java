@@ -32,10 +32,7 @@ public class SmartChestplateItemHandler implements IItemHandlerModifiable {
 
     @Override
     public boolean isItemValid(int slot, ItemStack stack) {
-        if (stack == this.stack) {
-            return false;
-        }
-        return true;
+        return stack != this.stack;
     }
 
     @Override

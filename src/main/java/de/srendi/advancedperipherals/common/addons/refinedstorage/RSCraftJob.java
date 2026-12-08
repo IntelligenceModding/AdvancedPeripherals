@@ -4,6 +4,7 @@ import com.refinedmods.refinedstorage.api.autocrafting.preview.Preview;
 import com.refinedmods.refinedstorage.api.autocrafting.preview.PreviewType;
 import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskId;
+import com.refinedmods.refinedstorage.api.autocrafting.task.TaskState;
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
 import com.refinedmods.refinedstorage.api.network.impl.autocrafting.TimeoutableCancellationToken;
 import com.refinedmods.refinedstorage.api.resource.ResourceKey;
@@ -28,6 +29,7 @@ public class RSCraftJob extends BasicCraftJob {
     private final long amount;
 
     private TaskStatus lastCraftingTask = null;
+    private boolean cancelRequested = false;
     private Preview preview;
     private Future<Optional<Preview>> futureCalculationResult;
     private Optional<TaskId> futureTask = Optional.empty();
@@ -38,6 +40,8 @@ public class RSCraftJob extends BasicCraftJob {
         this.autocraftingComponent = component;
         this.toCraft = task.info().resource();
         this.amount = task.info().amount();
+        this.lastCraftingTask = task;
+        this.startedCrafting = true;
     }
 
     public RSCraftJob(Level world, IComputerAccess computer, ResourceKey toCraft, long amount, AutocraftingNetworkComponent component) {
@@ -50,14 +54,29 @@ public class RSCraftJob extends BasicCraftJob {
 
     @Override
     protected boolean isJobDone() {
-        TaskStatus craftingTask = this.getCraftingTask();
-        return craftingTask != null && craftingTask.percentageCompleted() >= 100;
+        if (this.isJobDone) {
+            return true;
+        }
+        if (this.isJobCanceled || this.cancelRequested) {
+            return false;
+        }
+        TaskStatus status = this.getCurrentTaskStatus();
+        return status != null && status.state() == TaskState.COMPLETED && status.items().isEmpty();
     }
 
     @Override
     protected boolean isJobCanceled() {
-        TaskStatus craftingTask = this.getCraftingTask();
-        return craftingTask != null && craftingTask.percentageCompleted() < 100 && autocraftingComponent.getStatuses().stream().noneMatch(task -> task.info().id() == craftingTask.info().id());
+        if (this.isJobCanceled) {
+            return true;
+        }
+        if (this.isJobDone || this.uuid == null || !this.startedCrafting) {
+            return false;
+        }
+        TaskStatus status = this.getCurrentTaskStatus();
+        if (status == null) {
+            return true;
+        }
+        return status.state() == TaskState.COMPLETED && (this.cancelRequested || !status.items().isEmpty());
     }
 
     @Override
@@ -76,10 +95,13 @@ public class RSCraftJob extends BasicCraftJob {
 
     @Override
     public double getItemProgressImpl() {
+        if (this.isJobDone) {
+            return 1;
+        }
         TaskStatus craftingTask = this.getCraftingTask();
         return craftingTask == null
             ? -1
-            : craftingTask.percentageCompleted() / 100;
+            : craftingTask.percentageCompleted();
     }
 
     @Override
@@ -119,28 +141,33 @@ public class RSCraftJob extends BasicCraftJob {
     }
 
     @Nullable
-    public TaskStatus getCraftingTask() {
-        if (this.lastCraftingTask != null) {
-            return this.lastCraftingTask;
+    private TaskStatus getCurrentTaskStatus() {
+        if (this.uuid == null) {
+            return null;
         }
-        if (this.uuid != null) {
-            for (TaskStatus status : autocraftingComponent.getStatuses()) {
-                if (status.info().id().id().equals(this.uuid)) {
-                    if (this.lastCraftingTask != null) {
-                        this.lastCraftingTask = status;
-                    }
-                    return status;
-                }
+        for (TaskStatus status : autocraftingComponent.getStatuses()) {
+            if (status.info().id().id().equals(this.uuid)) {
+                return status;
             }
         }
         return null;
     }
 
+    @Nullable
+    public TaskStatus getCraftingTask() {
+        if (this.lastCraftingTask != null) {
+            return this.lastCraftingTask;
+        }
+        this.lastCraftingTask = this.getCurrentTaskStatus();
+        return this.lastCraftingTask;
+    }
+
     @Override
     public boolean cancelImpl() {
-        if (this.uuid == null || isJobDone() || isJobCanceled()) {
+        if (this.uuid == null || this.cancelRequested || isJobDone() || isJobCanceled()) {
             return false;
         }
+        this.cancelRequested = true;
         autocraftingComponent.cancel(new TaskId(this.uuid));
         return true;
     }
@@ -150,12 +177,12 @@ public class RSCraftJob extends BasicCraftJob {
         super.tick();
         // RS2 does re-create a new instance of the TaskStatus when something changes - so we actually need to re fetch that from the system
         // It's cursed, but the only way currently
-        if (this.lastCraftingTask != null) {
-            for (TaskStatus status : autocraftingComponent.getStatuses()) {
-                if (status.info().id().id().equals(this.uuid)) {
-                    this.lastCraftingTask = status;
-                    break;
-                }
+        if (this.lastCraftingTask != null && !this.isJobDone && !this.isJobCanceled) {
+            TaskStatus status = this.getCurrentTaskStatus();
+            if (status != null) {
+                this.lastCraftingTask = status;
+            } else if (this.startedCrafting) {
+                jobStateChanged();
             }
         }
 
@@ -165,13 +192,11 @@ public class RSCraftJob extends BasicCraftJob {
         }
         TaskId id = futureTask.get();
         this.uuid = id.id();
-        for (TaskStatus status : autocraftingComponent.getStatuses()) {
-            if (status.info().id().equals(id)) {
-                this.lastCraftingTask = status;
-                // And only now we set that the crafting is started.
-                setStartedCrafting();
-                break;
-            }
+        TaskStatus status = this.getCurrentTaskStatus();
+        if (status != null) {
+            this.lastCraftingTask = status;
+            // And only now we set that the crafting is started.
+            setStartedCrafting();
         }
     }
 
@@ -244,14 +269,14 @@ public class RSCraftJob extends BasicCraftJob {
         }
 
         if (isJobCanceled() && !isJobCanceled) {
-            fireEvent(false, StatusConstants.JOB_CANCELED);
             setJobCanceled();
+            fireEvent(false, StatusConstants.JOB_CANCELED);
             return;
         }
 
         if (isJobDone() && !isJobDone) {
-            fireEvent(true, StatusConstants.JOB_DONE);
             setJobDone();
+            fireEvent(false, StatusConstants.JOB_DONE);
         }
     }
 }
