@@ -482,9 +482,7 @@ tasks.register('publishCurseForge', TaskPublishCurseForge, { task ->
             file.changelog = ""
         }
 
-        addOptional('applied-energistics-2', 'curios', 'mekanism', 'refined-storage')
-
-        addRequirement('cc-tweaked')
+        addOptional('applied-energistics-2', 'cc-tweaked', 'curios', 'mekanism', 'refined-storage')
 
         addModLoader("forge", "neoforge")
 
