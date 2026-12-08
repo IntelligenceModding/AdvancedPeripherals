@@ -6,8 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-## [1.21.1-0.7.62b] - 2026-06-10
-## [1.21.1-0.7.62b] - 2026-06-10
+
 ## [1.21.1-0.7.62b] - 2026-06-10
 
 ### Fixed
