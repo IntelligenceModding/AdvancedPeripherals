@@ -490,7 +490,7 @@ curseforge {
                 releaseType = release_type
 
                 relations {
-                    requiredDependency 'cc-tweaked'
+                    optionalDependency 'cc-tweaked'
                     optionalDependency 'applied-energistics-2'
                     optionalDependency 'create'
                     optionalDependency 'curios'
