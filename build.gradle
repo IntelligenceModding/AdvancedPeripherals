@@ -206,6 +206,13 @@ repositories {
             includeModule("thedarkcolour", "kotlinforforge")
         }
     }
+    maven {
+        name = "Geckolib"
+        url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
+        content {
+            includeGroup("software.bernie.geckolib")
+        }
+    }
     exclusiveContent {
         forRepository {
             maven {
@@ -289,9 +296,10 @@ dependencies {
     }
 
     // Advanced AE
-    compileOnly "curse.maven:ae2things-1084104:${advanced_ae_version}"
+    compileOnly "curse.maven:advancedae-1084104:${advanced_ae_version}"
     if (!minimumRuntime) {
-        runtimeOnly "curse.maven:ae2things-1084104:${advanced_ae_version}"
+        runtimeOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+        runtimeOnly "curse.maven:advancedae-1084104:${advanced_ae_version}"
     }
 
     // Create
