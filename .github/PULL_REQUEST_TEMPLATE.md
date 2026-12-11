@@ -5,6 +5,7 @@
 - [ ] The commit message are well described
 - [ ] Docs have been added / updated (for features or maybe bugs which were noted). If not, please update the needed documentation [here](https://github.com/IntelligenceModding/Advanced-Peripherals-Documentation/pulls). Feel free to remove this check if you don't need it
 - [ ] All changes have fully been tested
+- [ ] This PR is either AI assisted or fully AI generated. - While we do not reject AI Assisted/Generated fixes, we want to count this into consideration, especially for over engineered or wrong approaches.
 
 * **What kind of change does this PR introduce?** (Bug fix, feature, ...)
 
