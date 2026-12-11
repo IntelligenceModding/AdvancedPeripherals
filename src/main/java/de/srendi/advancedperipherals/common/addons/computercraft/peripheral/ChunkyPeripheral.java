@@ -67,10 +67,9 @@ public class ChunkyPeripheral extends BasePeripheral<TurtlePeripheralOwner> {
     @Override
     public void attach(@NotNull IComputerAccess computer) {
         super.attach(computer);
-        ServerLevel level = (ServerLevel) owner.getLevel();
-        ChunkManager manager = ChunkManager.get(level.getServer());
-        ChunkPos currentChunk = getChunkPos();
-        setLoadedChunk(currentChunk, manager, level);
+        // Do not register the chunk here: attach runs on the computer worker thread, and getChunkLoadUUID takes the
+        // turtle data write lock and setUpgradeData waits for the server thread, which can deadlock.
+        // update() runs on the server thread every tick and registers the chunk right after attaching.
     }
 
     @Override
