@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class TurtlePeripheralOwner extends BasePeripheralOwner {
     private static final EntityTypeTest<Entity, Entity> ALL_ENTITY_TYPES = new EntityTypeTest<>() {
@@ -50,7 +51,7 @@ public class TurtlePeripheralOwner extends BasePeripheralOwner {
     private final ITurtleAccess turtle;
     private final TurtleSide side;
 
-    private final AbstractDataStorage dataStorage = new AbstractDataStorage() {
+    private final AbstractDataStorage dataStorage = new AbstractDataStorage.DelayedUpdateDataStorage(new AbstractDataStorage() {
         @Override
         protected DataComponentPatch getPatch() {
             return turtle.getUpgradeData(side);
@@ -60,7 +61,7 @@ public class TurtlePeripheralOwner extends BasePeripheralOwner {
         protected void setPatch(DataComponentPatch patch) {
             turtle.setUpgradeData(side, patch);
         }
-    };
+    });
 
     public TurtlePeripheralOwner(ITurtleAccess turtle, TurtleSide side) {
         super();
@@ -107,8 +108,10 @@ public class TurtlePeripheralOwner extends BasePeripheralOwner {
     @Nullable
     public Player getOwner() {
         GameProfile owningPlayer = turtle.getOwningPlayer();
-        if (owningPlayer == null) return null;
-        return turtle.getLevel().getPlayerByUUID(owningPlayer.getId());
+        if (owningPlayer == null) {
+            return null;
+        }
+        return this.getLevel().getServer().getPlayerList().getPlayer(owningPlayer.getId());
     }
 
     @Override

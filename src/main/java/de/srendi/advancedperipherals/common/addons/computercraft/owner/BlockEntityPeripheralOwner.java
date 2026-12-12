@@ -28,7 +28,7 @@ public class BlockEntityPeripheralOwner<T extends BlockEntity & IPeripheralBlock
     @NotNull
     private final T blockEntity;
 
-    private final AbstractDataStorage dataStorage = new AbstractDataStorage() {
+    private final AbstractDataStorage dataStorage = new AbstractDataStorage.DelayedUpdateDataStorage(new AbstractDataStorage() {
         @Override
         protected DataComponentPatch getPatch() {
             return DataStorageUtil.getDataStorage(blockEntity);
@@ -38,7 +38,7 @@ public class BlockEntityPeripheralOwner<T extends BlockEntity & IPeripheralBlock
         protected void setPatch(DataComponentPatch patch) {
             DataStorageUtil.putDataStorage(blockEntity, patch);
         }
-    };
+    });
 
     public BlockEntityPeripheralOwner(@NotNull T blockEntity) {
         super();

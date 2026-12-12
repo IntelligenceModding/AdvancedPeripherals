@@ -3,7 +3,9 @@ package de.srendi.advancedperipherals.lib.peripherals;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.PatchedDataComponentMap;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
@@ -20,6 +22,43 @@ public abstract class AbstractDataStorage {
 
     public final WriteView allocWrite() {
         return this.new WriteView();
+    }
+
+    // prevent dead lock when setPatch is being invoked on non main thread. See #862
+    public static final class DelayedUpdateDataStorage extends AbstractDataStorage {
+        private final AbstractDataStorage storage;
+        private volatile boolean saving = false;
+        private AtomicReference<DataComponentPatch> pendingPatch = new AtomicReference<>(null);
+
+        public DelayedUpdateDataStorage(AbstractDataStorage storage) {
+            this.storage = storage;
+        }
+
+        @Override
+        protected DataComponentPatch getPatch() {
+            DataComponentPatch pendingPatch = this.pendingPatch.get();
+            if (pendingPatch != null) {
+                return pendingPatch;
+            }
+            return this.storage.getPatch();
+        }
+
+
+        @Override
+        protected void setPatch(DataComponentPatch patch) {
+            this.pendingPatch.set(patch);
+            if (!this.saving) {
+                this.saving = true;
+                ServerLifecycleHooks.getCurrentServer().execute(this::saveUpgradeData);
+            }
+        }
+
+        private void saveUpgradeData() {
+            this.saving = false;
+            DataComponentPatch pendingPatch = this.pendingPatch.get();
+            this.storage.setPatch(pendingPatch);
+            this.pendingPatch.compareAndSet(pendingPatch, null);
+        }
     }
 
     public abstract class View implements AutoCloseable {

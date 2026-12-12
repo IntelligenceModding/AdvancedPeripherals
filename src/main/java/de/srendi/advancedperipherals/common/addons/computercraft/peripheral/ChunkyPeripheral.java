@@ -38,7 +38,6 @@ public class ChunkyPeripheral extends BasePeripheral<TurtlePeripheralOwner> {
 
     @Override
     public void update() {
-        // supressedTODO: should find someway to update after turtle moved or while moving, but not every tick
         ServerLevel level = (ServerLevel) getLevel();
         ChunkManager manager = ChunkManager.get(level.getServer());
         ChunkPos currentChunk = getChunkPos();
@@ -52,15 +51,11 @@ public class ChunkyPeripheral extends BasePeripheral<TurtlePeripheralOwner> {
                 return;
             }
             manager.removeForceChunk(level, owner.getChunkLoadUUID());
-            // Should not be used
-            // level.setChunkForced(loadedChunk.x, loadedChunk.z, false);
             loadedCentralChunk = null;
         }
         if (newChunk != null) {
             loadedCentralChunk = newChunk;
             manager.addForceChunk(level, owner.getChunkLoadUUID(), loadedCentralChunk);
-            // Should not be used
-            // level.setChunkForced(newChunk.x, newChunk.z, true);
         }
     }
 
@@ -73,16 +68,15 @@ public class ChunkyPeripheral extends BasePeripheral<TurtlePeripheralOwner> {
         setLoadedChunk(currentChunk, manager, level);
     }
 
-    @Override
-    public void detach(@NotNull IComputerAccess computer) {
-        super.detach(computer);
-        // Should not remove the loaded chunk when detaching,
-        // because CC:T will detach all peripherals before server stopped.
-        // So the chunk record will never be saved if we removed the chunk record when detaching.
-        // The records will be automatically removed by the ChunkManager if they have not been touched a while ago.
-
-        // ServerLevel level = (ServerLevel) owner.getLevel();
-        // ChunkManager manager = ChunkManager.get(level.getServer());
-        // setLoadedChunk(null, manager, level);
-    }
+    // Should not remove the loaded chunk when detaching,
+    // because CC:T will detach all peripherals before server stopped.
+    // So the chunk record will never be saved if we removed the chunk record when detaching.
+    // The records will be automatically removed by the ChunkManager if they have not been touched a while ago.
+    // @Override
+    // public void detach(@NotNull IComputerAccess computer) {
+    //     super.detach(computer);
+    //     ServerLevel level = (ServerLevel) owner.getLevel();
+    //     ChunkManager manager = ChunkManager.get(level.getServer());
+    //     setLoadedChunk(null, manager, level);
+    // }
 }
