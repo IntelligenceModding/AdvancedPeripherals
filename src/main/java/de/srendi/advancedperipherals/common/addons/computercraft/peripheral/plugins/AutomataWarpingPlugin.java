@@ -30,8 +30,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -153,25 +151,8 @@ public class AutomataWarpingPlugin extends AutomataCorePlugin {
             if (!owner.isMovementPossible(newLevel, newPosition)) {
                 return MethodResult.of(null, "Move forbidden");
             }
-            // Runs before fuel and cooldown are charged, and before anything changes in the world.
-            boolean ownCell = globalPos.dimension().equals(level.dimension()) && newPosition.equals(owner.getPos());
-            if (!ownCell && !isTargetFree(newLevel.getBlockState(newPosition), newLevel.getBlockEntity(newPosition) != null)) {
-                return MethodResult.of(null, "Target is blocked");
-            }
             return null;
         });
-    }
-
-    /**
-     * Whether a turtle may be warped onto a cell with the given content. Free: air, replaceable blocks (plants,
-     * snow layer) and fluid blocks, because a turtle may move through fluids. Blocked: any block entity and every
-     * other block, including waterlogged blocks. The turtle's own cell is handled by the caller.
-     */
-    static boolean isTargetFree(BlockState state, boolean hasBlockEntity) {
-        if (hasBlockEntity) {
-            return false;
-        }
-        return state.isAir() || state.canBeReplaced() || state.getBlock() instanceof LiquidBlock;
     }
 
     @LuaFunction(mainThread = true)

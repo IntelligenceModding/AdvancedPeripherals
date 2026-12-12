@@ -6,6 +6,7 @@ import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.api.turtle.TurtleSide;
 import dan200.computercraft.shared.util.InventoryUtil;
+import dan200.computercraft.shared.util.WorldUtil;
 import de.srendi.advancedperipherals.common.setup.APDataComponents;
 import de.srendi.advancedperipherals.common.util.fakeplayer.APFakePlayer;
 import de.srendi.advancedperipherals.common.util.fakeplayer.TurtleFakePlayerProvider;
@@ -16,16 +17,36 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.PatchedDataComponentMap;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class TurtlePeripheralOwner extends BasePeripheralOwner {
+    private static final EntityTypeTest<Entity, Entity> ALL_ENTITY_TYPES = new EntityTypeTest<>() {
+        @Override
+        public Entity tryCast(Entity entity) {
+            return entity;
+        }
+
+        @Override
+        public Class<? extends Entity> getBaseClass() {
+            return Entity.class;
+        }
+    };
+
     private final ITurtleAccess turtle;
     private final TurtleSide side;
 
@@ -139,12 +160,46 @@ public class TurtlePeripheralOwner extends BasePeripheralOwner {
     public boolean isMovementPossible(@NotNull Level level, @NotNull BlockPos pos) {
         try {
             return this.withPlayer(player -> {
-                if (!level.isInWorldBounds(pos)) return false;
-                return level.getWorldBorder().isWithinBounds(pos);
+                if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos)) {
+                    return false;
+                }
+                if (level.getServer().isUnderSpawnProtection((ServerLevel) level, pos, player)) {
+                    return false;
+                }
+                BlockState state = level.getBlockState(pos);
+                if (!WorldUtil.isEmptyBlock(state) && !state.canBeReplaced()) {
+                    return false;
+                }
+                Level oldLevel = this.getLevel();
+                BlockPos oldPos = this.getPos();
+                VoxelShape turtleShape = oldLevel
+                    .getBlockState(oldPos)
+                    .getCollisionShape(oldLevel, oldPos)
+                    .move(pos.getX(), pos.getY(), pos.getZ());
+                if (!level.isUnobstructed(null, turtleShape) && !canPushEntities(level, turtleShape.bounds())) {
+                    return false;
+                }
+                return true;
             });
         } catch (LuaException e) {
             throw new RuntimeException(e); // never
         }
+    }
+
+    private boolean canPushEntities(Level level, AABB bounds) {
+        if (!dan200.computercraft.shared.config.Config.turtlesCanPush) {
+            return false;
+        }
+
+        List<Entity> entities = new ArrayList<>(1);
+        level.getEntities(
+            ALL_ENTITY_TYPES,
+            bounds,
+            e -> e.isAlive() && !e.isSpectator() && e.blocksBuilding && e.getPistonPushReaction() == PushReaction.IGNORE,
+            entities,
+            1
+        );
+        return entities.isEmpty();
     }
 
     @Override
