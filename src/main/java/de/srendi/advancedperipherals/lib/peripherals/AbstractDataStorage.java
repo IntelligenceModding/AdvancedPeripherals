@@ -5,6 +5,7 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -27,7 +28,6 @@ public abstract class AbstractDataStorage {
     // prevent dead lock when setPatch is being invoked on non main thread. See #862
     public static final class DelayedUpdateDataStorage extends AbstractDataStorage {
         private final AbstractDataStorage storage;
-        private volatile boolean saving = false;
         private AtomicReference<DataComponentPatch> pendingPatch = new AtomicReference<>(null);
 
         public DelayedUpdateDataStorage(AbstractDataStorage storage) {
@@ -46,18 +46,19 @@ public abstract class AbstractDataStorage {
 
         @Override
         protected void setPatch(DataComponentPatch patch) {
-            this.pendingPatch.set(patch);
-            if (!this.saving) {
-                this.saving = true;
+            if (this.pendingPatch.getAndSet(patch) == null) {
                 ServerLifecycleHooks.getCurrentServer().execute(this::savePatch);
             }
         }
 
         private void savePatch() {
-            this.saving = false;
-            DataComponentPatch pendingPatch = this.pendingPatch.get();
-            this.storage.setPatch(pendingPatch);
-            this.pendingPatch.compareAndSet(pendingPatch, null);
+            while (true) {
+                DataComponentPatch pendingPatch = Objects.requireNonNull(this.pendingPatch.get());
+                this.storage.setPatch(pendingPatch);
+                if (this.pendingPatch.compareAndSet(pendingPatch, null)) {
+                    return;
+                }
+            }
         }
     }
 
