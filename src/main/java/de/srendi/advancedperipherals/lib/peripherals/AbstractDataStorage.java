@@ -49,11 +49,11 @@ public abstract class AbstractDataStorage {
             this.pendingPatch.set(patch);
             if (!this.saving) {
                 this.saving = true;
-                ServerLifecycleHooks.getCurrentServer().execute(this::saveUpgradeData);
+                ServerLifecycleHooks.getCurrentServer().execute(this::savePatch);
             }
         }
 
-        private void saveUpgradeData() {
+        private void savePatch() {
             this.saving = false;
             DataComponentPatch pendingPatch = this.pendingPatch.get();
             this.storage.setPatch(pendingPatch);
