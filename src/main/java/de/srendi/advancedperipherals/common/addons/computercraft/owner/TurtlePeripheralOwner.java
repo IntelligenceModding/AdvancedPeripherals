@@ -33,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class TurtlePeripheralOwner extends BasePeripheralOwner {
     private static final EntityTypeTest<Entity, Entity> ALL_ENTITY_TYPES = new EntityTypeTest<>() {
