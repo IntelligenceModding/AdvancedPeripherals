@@ -173,6 +173,10 @@ public interface IPeripheralOwner {
         return null;
     }
 
+    default Object getTarget() {
+        return this;
+    }
+
     AbstractDataStorage getDataStorage();
 
     <T> T withPlayer(APFakePlayer.Action<T> function) throws LuaException;

@@ -2,6 +2,7 @@ package de.srendi.advancedperipherals.common.addons.computercraft.owner;
 
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.peripheral.IPeripheral;
+import dan200.computercraft.api.peripheral.block.BlockPeripheralTarget;
 import de.srendi.advancedperipherals.common.blocks.base.BaseBlock;
 import de.srendi.advancedperipherals.common.blocks.base.VarNameable;
 import de.srendi.advancedperipherals.common.util.DataStorageUtil;
@@ -112,6 +113,11 @@ public class BlockEntityPeripheralOwner<T extends BlockEntity & IPeripheralBlock
     @Nullable
     public Player getOwner() {
         return null;
+    }
+
+    @Override
+    public BlockPeripheralTarget getTarget() {
+        return BlockPeripheralTarget.of(blockEntity, null);
     }
 
     @Override

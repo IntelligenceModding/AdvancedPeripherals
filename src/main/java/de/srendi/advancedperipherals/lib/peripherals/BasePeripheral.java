@@ -84,7 +84,7 @@ public abstract class BasePeripheral<O extends IPeripheralOwner> implements IBas
     @Override
     @Nullable
     public Object getTarget() {
-        return owner;
+        return owner.getTarget();
     }
 
     @Override

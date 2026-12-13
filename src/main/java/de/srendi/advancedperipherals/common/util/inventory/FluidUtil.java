@@ -1,7 +1,8 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
 import dan200.computercraft.api.peripheral.IPeripheral;
-import dan200.computercraft.shared.peripheral.generic.GenericPeripheral;
+import dan200.computercraft.api.peripheral.block.BlockPeripheralTarget;
+import dan200.computercraft.api.peripheral.block.PeripheralTargets;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -72,9 +73,9 @@ public class FluidUtil {
         if (target instanceof IFluidHandler handler) {
             return handler;
         }
-        if (target instanceof BlockEntity be) {
-            Direction side = peripheral instanceof GenericPeripheral sided ? sided.side() : null;
-            return be.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, be.getBlockPos(), side);
+        BlockPeripheralTarget blockTarget = PeripheralTargets.getBlockTarget(peripheral);
+        if (blockTarget != null) {
+            return blockTarget.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, blockTarget.getPos(), blockTarget.getSide());
         }
         return null;
     }
