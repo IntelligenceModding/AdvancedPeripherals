@@ -146,7 +146,7 @@ local function createHand(index)
 
 	function hand.setPos(x, y, z)
 		local arg = type(x) == 'table' and x or { x = x, y = y, z = z }
-		return smartglasses.smartHandMove(index, x)
+		return smartglasses.smartHandMove(index, arg)
 	end
 
 	function hand.suck(...)
