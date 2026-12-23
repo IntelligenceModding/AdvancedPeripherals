@@ -9,6 +9,7 @@ import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.addons.refinedstorage.RSMekanismApi;
 import de.srendi.advancedperipherals.common.util.Pair;
+import me.ramidzkh.mekae2.ae2.MekanismKey;
 import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
@@ -80,6 +81,12 @@ public class ChemicalFilter extends GenericFilter<ChemicalStack> {
 
     @Override
     public boolean testAE(GenericStack genericStack) {
+        if (!APAddon.APP_MEKANISTICS.isLoaded()) {
+            return false;
+        }
+        if (genericStack != null && genericStack.what() instanceof MekanismKey mekanismKey) {
+            return test(mekanismKey.getStack());
+        }
         return false;
     }
 

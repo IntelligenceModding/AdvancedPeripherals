@@ -373,16 +373,11 @@ public class AEApi {
         return null;
     }
 
-    public static Map<String, Object> parseGenericStack(GenericStack stack) {
-        if (stack.what() == null)
+    public static Map<String, Object> parseGenericStack(@Nullable GenericStack stack) {
+        if (stack == null) {
             return null;
-        if (stack.what() instanceof AEItemKey aeItemKey)
-            return parseItemStack(Pair.of(stack.amount(), aeItemKey), null);
-        if (stack.what() instanceof AEFluidKey aeFluidKey)
-            return parseFluidStack(Pair.of(stack.amount(), aeFluidKey), null);
-
-        AdvancedPeripherals.debug(org.apache.logging.log4j.Level.WARN, "Could not create table from unknown stack {} - Report this to the maintainer of ap", stack.getClass());
-        return null;
+        }
+        return parseAeStack(Pair.of(stack.amount(), stack.what()), null);
     }
 
     public static List<Object> parseKeyCounter(KeyCounter counter) {
