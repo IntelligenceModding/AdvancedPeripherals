@@ -454,6 +454,18 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
         return MethodResult.of(job);
     }
 
+    @Nullable
+    private AECraftJob getBridgeJob(ICraftingCPU cpu) {
+        ICpuWrapper wrapped = ICpuWrapper.of(cpu);
+        if (wrapped != null) {
+            UUID id = wrapped.getCraftingID();
+            if (id != null) {
+                return bridge.getJob(id);
+            }
+        }
+        return null;
+    }
+
     @Override
     public List<?> getCraftingTasksImpl() {
         ICraftingService craftingGrid = node.getGrid().getService(ICraftingService.class);
@@ -464,15 +476,11 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
             if (!cpu.isBusy()) {
                 continue;
             }
-            AECraftJob job = null;
-            ICpuWrapper wrapped = ICpuWrapper.of(cpu);
-            if (wrapped != null) {
-                UUID id = wrapped.getCraftingID();
-                if (id != null) {
-                    job = bridge.getJob(id);
-                }
+            CraftingJobStatus status = cpu.getJobStatus();
+            if (status == null) {
+                continue;
             }
-            jobs.add(AEApi.parseCraftingJob(cpu.getJobStatus(), job, cpu));
+            jobs.add(AEApi.parseCraftingJob(status, getBridgeJob(cpu), cpu));
         }
 
         return jobs;
@@ -554,7 +562,7 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
         List<Object> map = new ArrayList<>();
 
         for (ICraftingCPU iCraftingCPU : grid.getCpus()) {
-            Object cpu = AEApi.parseCraftingCPU(iCraftingCPU, false);
+            Object cpu = AEApi.parseCraftingCPU(iCraftingCPU, false, getBridgeJob(iCraftingCPU));
             map.add(cpu);
         }
         return MethodResult.of(map);
