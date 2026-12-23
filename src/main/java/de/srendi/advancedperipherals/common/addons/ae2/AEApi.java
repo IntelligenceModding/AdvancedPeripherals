@@ -514,6 +514,10 @@ public class AEApi {
     }
 
     public static Map<String, Object> parseCraftingCPU(ICraftingCPU cpu, boolean recursive) {
+        return parseCraftingCPU(cpu, recursive, null);
+    }
+
+    public static Map<String, Object> parseCraftingCPU(ICraftingCPU cpu, boolean recursive, @Nullable AECraftJob craftJob) {
         Map<String, Object> properties = new HashMap<>();
         long storage = cpu.getAvailableStorage();
         int coProcessors = cpu.getCoProcessors();
@@ -523,7 +527,7 @@ public class AEApi {
         properties.put("isBusy", isBusy);
         if (!recursive) {
             CraftingJobStatus status = cpu.getJobStatus();
-            properties.put("craftingJob", status != null ? parseCraftingJob(status, null, cpu, true) : null);
+            properties.put("craftingJob", status != null ? parseCraftingJob(status, craftJob, cpu, true) : null);
         }
         properties.put("name", cpu.getName() != null ? cpu.getName().getString() : "Unnamed");
         properties.put("selectionMode", cpu.getSelectionMode().toString());
