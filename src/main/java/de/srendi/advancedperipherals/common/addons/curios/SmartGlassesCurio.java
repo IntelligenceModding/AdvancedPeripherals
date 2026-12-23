@@ -71,11 +71,10 @@ public class SmartGlassesCurio implements ICurio {
 
     @Override
     public void onUnequip(SlotContext context, ItemStack newStack) {
-        // For some reason this.stack != context.stack
-        // Seems Curios API will always create a copy of ItemStack for capability,
-        // but it still detect and persist this.stack's component change so it is safe to use in other part of code.
-        ItemStack stack = getSmartGlasses(context);
-        if (stack == newStack) {
+        if (context.cosmetic()) {
+            return;
+        }
+        if (newStack.getItem() == this.item && SmartGlassesItem.getComputerID(this.stack) == SmartGlassesItem.getComputerID(newStack)) {
             return;
         }
         final LivingEntity owner = context.entity();
@@ -86,6 +85,9 @@ public class SmartGlassesCurio implements ICurio {
 
     @Override
     public void curioTick(SlotContext context) {
+        if (context.cosmetic()) {
+            return;
+        }
         final LivingEntity owner = context.entity();
         if (owner.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof SmartGlassesItem) {
             return;

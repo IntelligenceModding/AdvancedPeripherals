@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -142,13 +143,18 @@ public class Events {
 
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
+        if (event.getSlot() != EquipmentSlot.HEAD) {
+            return;
+        }
         ItemStack stack = event.getFrom();
         ItemStack newStack = event.getTo();
         if (stack.getItem() instanceof SmartGlassesItem glassesItem) {
             if (newStack.getItem() == glassesItem && SmartGlassesItem.getComputerID(stack) == SmartGlassesItem.getComputerID(newStack)) {
                 return;
             }
-            glassesItem.onUnequip(stack, (ServerLevel) event.getEntity().level(), event.getEntity());
+            if (event.getEntity().level() instanceof ServerLevel serverLevel) {
+                glassesItem.onUnequip(stack, serverLevel, event.getEntity());
+            }
         }
     }
 
