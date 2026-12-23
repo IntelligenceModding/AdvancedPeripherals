@@ -70,6 +70,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -544,7 +545,8 @@ public class AEApi {
                 long crafted = craftingAmount - wrapped.getToCraft(status.crafting().what());
                 properties.put("completion", ((double) crafted) / craftingAmount);
                 properties.put("crafted", crafted);
-                properties.put("uuid", wrapped.getCraftingID().toString());
+                UUID craftingId = wrapped.getCraftingID();
+                properties.put("uuid", craftingId != null ? craftingId.toString() : null);
             }
         }
 
