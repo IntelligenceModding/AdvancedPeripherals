@@ -18,6 +18,14 @@ local native = smartglasses
 
 local MODULES_SIDE = 'back'
 
+local function getModule(name)
+	local module = peripheral.call(MODULES_SIDE, 'getModule', name)
+	if not module then
+		return nil
+	end
+	return module
+end
+
 local function iterModules()
 	local moduleNames = peripheral.call(MODULES_SIDE, 'getModules')
 	local index = 1
@@ -28,7 +36,7 @@ local function iterModules()
 		end
 		index = index + 1
 
-		local module = peripheral.call(MODULES_SIDE, 'getModule', name)
+		local module = assert(getModule(name))
 		return name, module
 	end
 end
@@ -53,7 +61,7 @@ local function iterModulesAndAlias()
 		end
 		index = index + 1
 
-		local module = peripheral.call(MODULES_SIDE, 'getModule', name)
+		local module = assert(getModule(name))
 		lastModule = module
 		return name, module
 	end
@@ -75,7 +83,7 @@ _ENV.modules = setmetatable({
 			name = mapped
 		end
 
-		local module = peripheral.call(MODULES_SIDE, 'getModule', name)
+		local module = getModule(name)
 		if module then
 			return module
 		end
