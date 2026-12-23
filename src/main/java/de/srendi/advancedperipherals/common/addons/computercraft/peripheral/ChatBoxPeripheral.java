@@ -218,7 +218,13 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
 
     @Nullable
     protected MutableComponent parseFormattedMessage(@NotNull String message) {
-        return this.filterMessage(Component.Serializer.fromJson(message, this.owner.getLevel().registryAccess()));
+        Component parsed;
+        try {
+            parsed = Component.Serializer.fromJson(message, this.owner.getLevel().registryAccess());
+        } catch (JsonParseException e) {
+            parsed = Component.literal(message);
+        }
+        return this.filterMessage(parsed);
     }
 
     /**
