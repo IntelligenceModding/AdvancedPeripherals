@@ -13,6 +13,7 @@ import mekanism.api.chemical.ChemicalStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -326,9 +327,16 @@ public class LuaConverter {
             properties.put("prototype", DataComponentUtil.mapToLua(stack.getPrototype()));
         } catch (RuntimeException e) {
             AdvancedPeripherals.exception("Failed to encode prototype components for " + stack.getItem().builtInRegistryHolder().getRegisteredName(), e);
-            properties.put("prototype", Map.of(
-                "_error", e.toString()
-            ));
+            Map<String, Object> prototype = new HashMap<>();
+            prototype.put("_error", e.toString());
+            for (DataComponentType<?> type : stack.getPrototype().keySet()) {
+                try {
+                    prototype.putAll(DataComponentUtil.mapToLua(stack.getPrototype().filter(type::equals)));
+                } catch (RuntimeException ignored) {
+                    AdvancedPeripherals.debug("Skipped faulty prototype component {}", type);
+                }
+            }
+            properties.put("prototype", prototype);
         }
         properties.put("components", DataComponentUtil.patchToLua(stack.getComponentsPatch()));
         properties.put("nbt", FingerprintUtil.hash(stack.getComponentsPatch()));
