@@ -72,7 +72,10 @@ public final class AEMekanismApi {
     }
 
     public static Map<String, Object> parseChemStack(Pair<Long, MekanismKey> stack, @Nullable ICraftingService craftingService) {
-        Map<String, Object> properties = LuaConverter.chemicalStackToLua(stack.right().withAmount(stack.left()));
+        Map<String, Object> properties = LuaConverter.chemicalStackToLua(stack.right().getStack(), stack.left());
+        if (properties == null) {
+            return null;
+        }
         properties.put("isCraftable", craftingService != null && craftingService.isCraftable(stack.right()));
         return properties;
     }
