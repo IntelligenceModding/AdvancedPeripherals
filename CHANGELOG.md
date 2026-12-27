@@ -5,11 +5,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-- Allow ME/RS bridges check progress and cancel all crafting jobs.
-- Add Advanced AE quantum CPU compact. #858
-- Fix various critical issues about AEDiskCell.
-- Fix `getPlayer` may crash when player is in a team without a color. #853
-- Fix automata core `warpToPoint` can teleport the turtle into a block, now it returns `Target is blocked` without using fuel.
+- Update compatibility to CC: Tweaked 1.122.0.
+- Allow ME/RS bridges to check progress and cancel all crafting jobs.
+- [#858] Add Advanced AE quantum CPU compatibility for ME Bridge.
+- Add lerp interpolation support to rectangle and box overlay object sizes.
+- [#843] Improve Refined Storage crafting job tracking logic.
+- Chat Box now falls back to literal text when formatted JSON fails to parse.
+- [#861] Set CC: Tweaked as an optional dependency on CurseForge.
+- [#853] Fix `getPlayer` crashing when a player is in a team without a color.
+- [#854] Fix ME Bridge continuously scanning inventory when no AE disk cell is present in the network.
+- [#856] Fix AE Disk Cell creating new ComputerCraft disks on simulated insertions and improve disk lookup performance.
+- [#859] Fix immutable set collector crash on ME Bridge crafting jobs.
+- [#869] Fix AE2 + Mekanism chemical support in ME Bridge (filtering, stack parsing, and NPE when stored amount is 0).
+- Fix `enableComputerScientistTrades` config option not working.
+- Fix overlay objects lerping when initially created.
+- [#860] Fix inverted `canAttackBlock` check in Smart Chestplate `smartHandDig`.
+- [#867] Fix Smart Hand `setPos` failing to pass wrapped position tables.
+- Fix Smart Glasses falsely triggering unequip from non-head slots and ignore cosmetic Curios slots.
+- [#862] Fix potential deadlock in peripheral data storage.
+- [#865] Fix automata core `warpToPoint` teleporting turtles into blocked targets; now returns `Target is blocked` without using fuel.
 
 ## [1.21.1-0.8.2a] - 2026-10-04
 - \[Breaking Change\] All overlay objects can draw on both in world or on GUI now. Use `gui` field to differ the render space.
