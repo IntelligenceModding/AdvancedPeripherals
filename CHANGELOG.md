@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.21.1-0.8.3a] - 2026-12-27
 - Update compatibility to CC: Tweaked 1.122.0.
 - Allow ME/RS bridges to check progress and cancel all crafting jobs.
 - [#858] Add Advanced AE quantum CPU compatibility for ME Bridge.
