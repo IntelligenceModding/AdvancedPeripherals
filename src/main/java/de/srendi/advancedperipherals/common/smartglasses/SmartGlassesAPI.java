@@ -138,7 +138,7 @@ public final class SmartGlassesAPI implements ILuaAPI {
         if (stack.isEmpty()) {
             return MethodResult.of(null, "SMART_CHEST_NOT_EQUIPPED");
         }
-        return MethodResult.of(InventoryUtil.list(this.getOwnerInventory()));
+        return MethodResult.of(InventoryUtil.list(((SmartChestplateItem) stack.getItem()).createItemHandlerCap(stack)));
     }
 
     @LuaFunction(mainThread = true)

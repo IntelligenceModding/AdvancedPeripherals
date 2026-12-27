@@ -57,15 +57,15 @@ public class SmartChestplateItemHandler implements IItemHandlerModifiable {
             return stack;
         }
         ItemStack existing = this.getStackInSlot(slot);
-        if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, stack)) {
+        if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, stack)) {
             return stack;
         }
-        int limit = Math.min(this.getSlotLimit(slot), existing.getMaxStackSize()) - existing.getCount();
+        int limit = Math.min(this.getSlotLimit(slot), stack.getMaxStackSize()) - existing.getCount();
         if (limit <= 0) {
             return stack;
         }
 
-        boolean reachedLimit = stack.getCount() >= limit;
+        boolean reachedLimit = stack.getCount() > limit;
 
         if (!simulate) {
             this.setStackInSlot(slot, stack.copyWithCount(existing.getCount() + (reachedLimit ? limit : stack.getCount())));
