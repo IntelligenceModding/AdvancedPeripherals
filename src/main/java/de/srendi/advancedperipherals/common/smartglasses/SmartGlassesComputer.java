@@ -224,11 +224,13 @@ public class SmartGlassesComputer extends ServerComputer {
             this.setPeripheral(side, null);
             return;
         }
+        boolean peripheralChanged = false;
         synchronized (this.upgrades) {
             UpgradeHandler<IPocketUpgrade> handler = this.upgrades[slot];
             if (handler == null) {
                 handler = new UpgradeHandler<>(upgradeData, side);
                 this.upgrades[slot] = handler;
+                peripheralChanged = true;
             } else {
                 if (handler.upgrade.equals(upgradeData)) {
                     return;
@@ -239,12 +241,15 @@ public class SmartGlassesComputer extends ServerComputer {
                 } else {
                     handler = new UpgradeHandler<>(upgradeData, side);
                     this.upgrades[slot] = handler;
-                    IPeripheral peripheral = upgrade.createPeripheral(this.getSmartGlassesUpgradeAccess(side));
-                    this.setPeripheral(side, peripheral);
+                    peripheralChanged = true;
                 }
             }
         }
         this.upgradesUpdated = true;
+        if (peripheralChanged) {
+            IPeripheral peripheral = upgradeData.upgrade().createPeripheral(this.getSmartGlassesUpgradeAccess(side));
+            this.setPeripheral(side, peripheral);
+        }
     }
 
     public DataComponentPatch getUpgradeData(@NotNull ComputerSide side) {
