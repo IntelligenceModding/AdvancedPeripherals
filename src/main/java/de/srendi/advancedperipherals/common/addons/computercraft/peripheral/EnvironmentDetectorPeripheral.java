@@ -159,7 +159,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
                 case 0 -> Pair.of(0, "Full moon");
                 case 1 -> Pair.of(1, "Waning gibbous");
                 case 2 -> Pair.of(2, "Third quarter");
-                case 3 -> Pair.of(3, "Wanning crescent");
+                case 3 -> Pair.of(3, "Waning crescent");
                 case 4 -> Pair.of(4, "New moon");
                 case 5 -> Pair.of(5, "Waxing crescent");
                 case 6 -> Pair.of(6, "First quarter");
