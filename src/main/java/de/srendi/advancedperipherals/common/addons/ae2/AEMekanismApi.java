@@ -76,7 +76,7 @@ public final class AEMekanismApi {
         if (properties == null) {
             return null;
         }
-        properties.put("isCraftable", craftingService != null && craftingService.isCraftable(stack.right()));
+        properties.put("isCraftable", AEApi.isCraftable(craftingService, stack.right()));
         return properties;
     }
 }

@@ -468,13 +468,13 @@ public class AEApi {
 
     private static Map<String, Object> parseItemStack(Pair<Long, AEItemKey> stack, @Nullable ICraftingService craftingService) {
         Map<String, Object> properties = LuaConverter.itemStackToLua(stack.right().getReadOnlyStack(), stack.left());
-        properties.put("isCraftable", craftingService != null && craftingService.isCraftable(stack.right()));
+        properties.put("isCraftable", isCraftable(craftingService, stack.right()));
         return properties;
     }
 
     private static Map<String, Object> parseFluidStack(Pair<Long, AEFluidKey> stack, @Nullable ICraftingService craftingService) {
         Map<String, Object> properties = LuaConverter.fluidStackToLua(stack.right().toStack(1), stack.left());
-        properties.put("isCraftable", craftingService != null && craftingService.isCraftable(stack.right()));
+        properties.put("isCraftable", isCraftable(craftingService, stack.right()));
         return properties;
     }
 
@@ -553,6 +553,10 @@ public class AEApi {
 
     public static MEStorage getMonitor(IGridNode node) {
         return node.getGrid().getService(IStorageService.class).getInventory();
+    }
+
+    public static boolean isCraftable(@Nullable ICraftingService craftingService, AEKey key) {
+        return craftingService != null && (craftingService.isCraftable(key) || craftingService.canEmitFor(key));
     }
 
     public static boolean isCrafting(ICraftingService grid, GenericFilter<?> filter, @Nullable ICraftingCPU craftingCPU) {
