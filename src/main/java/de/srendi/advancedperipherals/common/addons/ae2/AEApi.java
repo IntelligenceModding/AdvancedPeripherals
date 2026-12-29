@@ -559,6 +559,18 @@ public class AEApi {
         return craftingService != null && (craftingService.isCraftable(key) || craftingService.canEmitFor(key));
     }
 
+    public static boolean isCraftable(@Nullable ICraftingService craftingService, GenericFilter<?> filter) {
+        if (craftingService == null) {
+            return false;
+        }
+        for (AEKey key : craftingService.getCraftables(AEKeyFilter.none())) {
+            if (filter.testAE(new GenericStack(key, 1))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean isCrafting(ICraftingService grid, GenericFilter<?> filter, @Nullable ICraftingCPU craftingCPU) {
 
         // If the passed cpu is null, check all cpus

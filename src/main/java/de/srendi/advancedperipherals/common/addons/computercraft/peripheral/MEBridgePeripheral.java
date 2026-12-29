@@ -520,7 +520,7 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
 
     @Override
     public boolean isCraftableImpl(GenericFilter<?> filter) throws LuaException {
-        return AEApi.findPatternFromFilters(node.getGrid(), getLevel(), null, filter).left() != null;
+        return AEApi.isCraftable(getCraftingService(), filter);
     }
 
     @Override
