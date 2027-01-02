@@ -18,7 +18,6 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
-import appeng.api.storage.AEKeyFilter;
 import appeng.api.storage.IStorageProvider;
 import appeng.api.storage.ISubMenuHost;
 import appeng.api.storage.MEStorage;
@@ -69,7 +68,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -92,17 +90,16 @@ public class AEApi {
 
     @NotNull
     public static Pair<Long, AEItemKey> findAEStackFromFilter(MEStorage monitor, @Nullable ICraftingService crafting, ItemFilter filter) {
-        for (Object2LongMap.Entry<AEKey> temp : monitor.getAvailableStacks()) {
-            if (temp.getKey() instanceof AEItemKey key && filter.test(key.toStack()))
-                return Pair.of(temp.getLongValue(), key);
+        for (Object2LongMap.Entry<AEKey> entry : monitor.getAvailableStacks()) {
+            if (filter.testAE(entry.getKey())) {
+                return Pair.of(entry.getLongValue(), (AEItemKey) entry.getKey());
+            }
         }
 
-        if (crafting == null)
-            return Pair.of(0L, null);
-
-        for (var temp : crafting.getCraftables(param -> true)) {
-            if (temp instanceof AEItemKey key && filter.test(key.toStack()))
-                return Pair.of(0L, key);
+        if (crafting != null) {
+            for (AEKey key : crafting.getCraftables(filter::testAE)) {
+                return Pair.of(0L, (AEItemKey) key);
+            }
         }
 
         return Pair.of(0L, null);
@@ -111,9 +108,9 @@ public class AEApi {
     @NotNull
     public static List<Pair<Long, AEItemKey>> findAEStacksFromFilter(MEStorage monitor, ItemFilter filter) {
         List<Pair<Long, AEItemKey>> items = new ArrayList<>();
-        for (Object2LongMap.Entry<AEKey> temp : monitor.getAvailableStacks()) {
-            if (temp.getKey() instanceof AEItemKey key && filter.test(key.toStack())) {
-                items.add(Pair.of(temp.getLongValue(), key));
+        for (Object2LongMap.Entry<AEKey> entry : monitor.getAvailableStacks()) {
+            if (filter.testAE(entry.getKey())) {
+                items.add(Pair.of(entry.getLongValue(), (AEItemKey) entry.getKey()));
             }
         }
         return items;
@@ -126,17 +123,16 @@ public class AEApi {
 
     @NotNull
     public static Pair<Long, AEFluidKey> findAEFluidFromFilter(MEStorage monitor, @Nullable ICraftingService crafting, FluidFilter filter) {
-        for (Object2LongMap.Entry<AEKey> temp : monitor.getAvailableStacks()) {
-            if (temp.getKey() instanceof AEFluidKey key && filter.test(key.toStack(1)))
-                return Pair.of(temp.getLongValue(), key);
+        for (Object2LongMap.Entry<AEKey> entry : monitor.getAvailableStacks()) {
+            if (filter.testAE(entry.getKey())) {
+                return Pair.of(entry.getLongValue(), (AEFluidKey) entry.getKey());
+            }
         }
 
-        if (crafting == null)
-            return Pair.of(0L, null);
-
-        for (var temp : crafting.getCraftables(param -> true)) {
-            if (temp instanceof AEFluidKey key && filter.test(key.toStack(1)))
-                return Pair.of(0L, key);
+        if (crafting != null) {
+            for (AEKey key : crafting.getCraftables(filter::testAE)) {
+                return Pair.of(0L, (AEFluidKey) key);
+            }
         }
 
         return Pair.of(0L, null);
@@ -145,9 +141,9 @@ public class AEApi {
     @NotNull
     public static List<Pair<Long, AEFluidKey>> findAEFluidsFromFilter(MEStorage monitor, FluidFilter filter) {
         List<Pair<Long, AEFluidKey>> fluids = new ArrayList<>();
-        for (Object2LongMap.Entry<AEKey> temp : monitor.getAvailableStacks()) {
-            if (temp.getKey() instanceof AEFluidKey key && filter.test(key.toStack(1))) {
-                fluids.add(Pair.of(temp.getLongValue(), key));
+        for (Object2LongMap.Entry<AEKey> entry : monitor.getAvailableStacks()) {
+            if (filter.testAE(entry.getKey())) {
+                fluids.add(Pair.of(entry.getLongValue(), (AEFluidKey) entry.getKey()));
             }
         }
         return fluids;
@@ -180,7 +176,7 @@ public class AEApi {
                 outerLoop:
                 for (IPatternDetails.IInput input : patternDetails.getInputs()) {
                     for (GenericStack possibleInput : input.getPossibleInputs()) {
-                        if (inputFilter.testAE(possibleInput)) {
+                        if (inputFilter.testAE(possibleInput.what())) {
                             inputMatch = true;
                             break outerLoop;
                         }
@@ -192,7 +188,7 @@ public class AEApi {
 
             if (outputFilter != null) {
                 for (GenericStack output : patternDetails.getOutputs()) {
-                    if (outputFilter.testAE(output)) {
+                    if (outputFilter.testAE(output.what())) {
                         outputMatch = true;
                         break;
                     }
@@ -208,47 +204,21 @@ public class AEApi {
         return Pair.of(null, StatusConstants.NOT_FOUND.toString());
     }
 
-    public static List<Object> listItems(MEStorage monitor, ICraftingService service, ItemFilter filter) {
+    public static List<Object> list(MEStorage monitor, ICraftingService service, GenericFilter<?> filter) {
         List<Object> items = new ArrayList<>();
-        KeyCounter keyCounter = monitor.getAvailableStacks();
-        for (Object2LongMap.Entry<AEKey> aeKey : keyCounter) {
-            if (aeKey.getKey() instanceof AEItemKey itemKey && filter.test(itemKey.getReadOnlyStack())) {
-                items.add(parseAeStack(Pair.of(aeKey.getLongValue(), itemKey), service));
+        for (Object2LongMap.Entry<AEKey> entry : monitor.getAvailableStacks()) {
+            if (filter.testAE(entry.getKey())) {
+                items.add(AEApi.parseAeStack(Pair.of(entry.getLongValue(), entry.getKey()), service));
             }
         }
         return items;
     }
 
-    public static List<Object> listCraftableItems(MEStorage monitor, ICraftingService service, ItemFilter filter) {
+    public static List<Object> listCraftable(MEStorage monitor, ICraftingService service, GenericFilter<?> filter) {
         List<Object> items = new ArrayList<>();
         KeyCounter keyCounter = monitor.getAvailableStacks();
-        Set<AEKey> craftables = service.getCraftables(AEKeyFilter.none());
-        for (AEKey aeKey : craftables) {
-            if (aeKey instanceof AEItemKey itemKey && filter.test(itemKey.toStack())) {
-                items.add(parseAeStack(Pair.of(keyCounter.get(aeKey), aeKey), service));
-            }
-        }
-        return items;
-    }
-
-    public static List<Object> listFluids(MEStorage monitor, ICraftingService service, FluidFilter filter) {
-        List<Object> items = new ArrayList<>();
-        for (Object2LongMap.Entry<AEKey> aeKey : monitor.getAvailableStacks()) {
-            if (aeKey.getKey() instanceof AEFluidKey fluidKey && filter.test(fluidKey.toStack(1))) {
-                items.add(parseAeStack(Pair.of(aeKey.getLongValue(), fluidKey), service));
-            }
-        }
-        return items;
-    }
-
-    public static List<Object> listCraftableFluids(MEStorage monitor, ICraftingService service, FluidFilter filter) {
-        List<Object> items = new ArrayList<>();
-        KeyCounter keyCounter = monitor.getAvailableStacks();
-        Set<AEKey> craftables = service.getCraftables(AEKeyFilter.none());
-        for (AEKey aeKey : craftables) {
-            if (aeKey instanceof AEFluidKey fluidKey && filter.test(fluidKey.toStack(1))) {
-                items.add(parseAeStack(Pair.of(keyCounter.get(aeKey), aeKey), service));
-            }
+        for (AEKey aeKey : service.getCraftables(filter::testAE)) {
+            items.add(parseAeStack(Pair.of(keyCounter.get(aeKey), aeKey), service));
         }
         return items;
     }
@@ -468,13 +438,13 @@ public class AEApi {
 
     private static Map<String, Object> parseItemStack(Pair<Long, AEItemKey> stack, @Nullable ICraftingService craftingService) {
         Map<String, Object> properties = LuaConverter.itemStackToLua(stack.right().getReadOnlyStack(), stack.left());
-        properties.put("isCraftable", craftingService != null && craftingService.isCraftable(stack.right()));
+        properties.put("isCraftable", isCraftable(craftingService, stack.right()));
         return properties;
     }
 
     private static Map<String, Object> parseFluidStack(Pair<Long, AEFluidKey> stack, @Nullable ICraftingService craftingService) {
         Map<String, Object> properties = LuaConverter.fluidStackToLua(stack.right().toStack(1), stack.left());
-        properties.put("isCraftable", craftingService != null && craftingService.isCraftable(stack.right()));
+        properties.put("isCraftable", isCraftable(craftingService, stack.right()));
         return properties;
     }
 
@@ -555,6 +525,17 @@ public class AEApi {
         return node.getGrid().getService(IStorageService.class).getInventory();
     }
 
+    public static boolean isCraftable(@Nullable ICraftingService craftingService, AEKey key) {
+        return craftingService != null && (craftingService.isCraftable(key) || craftingService.canEmitFor(key));
+    }
+
+    public static boolean filterCraftable(@Nullable ICraftingService craftingService, GenericFilter<?> filter) {
+        if (craftingService == null) {
+            return false;
+        }
+        return !craftingService.getCraftables(filter::testAE).isEmpty();
+    }
+
     public static boolean isCrafting(ICraftingService grid, GenericFilter<?> filter, @Nullable ICraftingCPU craftingCPU) {
 
         // If the passed cpu is null, check all cpus
@@ -568,7 +549,7 @@ public class AEApi {
                     if (jobStatus == null)
                         continue;
 
-                    if (filter.testAE(jobStatus.crafting()))
+                    if (filter.testAE(jobStatus.crafting().what()))
                         return true;
                 }
             }
@@ -580,7 +561,7 @@ public class AEApi {
                 if (jobStatus == null)
                     return false;
 
-                return filter.testAE(jobStatus.crafting());
+                return filter.testAE(jobStatus.crafting().what());
             }
         }
 

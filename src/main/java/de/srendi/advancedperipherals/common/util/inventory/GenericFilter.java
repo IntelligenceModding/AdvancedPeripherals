@@ -1,6 +1,6 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
-import appeng.api.stacks.GenericStack;
+import appeng.api.stacks.AEKey;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaTable;
@@ -11,7 +11,7 @@ import de.srendi.advancedperipherals.common.util.RegistryUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public abstract class GenericFilter<T> {
-
+    @SuppressWarnings("rawtypes")
     private static final GenericFilter EMPTY = new GenericFilter() {
         @Override
         public boolean isEmpty() {
@@ -19,7 +19,7 @@ public abstract class GenericFilter<T> {
         }
 
         @Override
-        public boolean testAE(GenericStack genericStack) {
+        public boolean testAE(AEKey key) {
             return false;
         }
 
@@ -89,7 +89,7 @@ public abstract class GenericFilter<T> {
     public abstract boolean isEmpty();
 
     // AE2 stuff
-    public abstract boolean testAE(GenericStack genericStack);
+    public abstract boolean testAE(AEKey key);
 
     // RS stuff
     public abstract boolean testRS(ResourceAmount resourceAmount);

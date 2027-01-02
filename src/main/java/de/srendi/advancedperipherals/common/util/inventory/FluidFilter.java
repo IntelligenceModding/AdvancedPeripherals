@@ -1,7 +1,7 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
 import appeng.api.stacks.AEFluidKey;
-import appeng.api.stacks.GenericStack;
+import appeng.api.stacks.AEKey;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.support.resource.FluidResource;
 import com.refinedmods.refinedstorage.neoforge.support.resource.VariantUtil;
@@ -9,7 +9,6 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaTable;
 import dan200.computercraft.api.lua.LuaValues;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
-import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.util.DataComponentUtil;
 import de.srendi.advancedperipherals.common.util.FingerprintUtil;
 import de.srendi.advancedperipherals.common.util.NBTUtil;
@@ -101,23 +100,12 @@ public class FluidFilter extends GenericFilter<FluidStack> {
     }
 
     @Override
-    public boolean testAE(GenericStack genericStack) {
-        if (!APAddon.AE2.isLoaded()) {
-            return false;
-        }
-
-        if (genericStack.what() instanceof AEFluidKey aeFluidKey) {
-            return test(aeFluidKey.toStack(1));
-        }
-        return false;
+    public boolean testAE(AEKey key) {
+        return key instanceof AEFluidKey aeFluidKey && test(aeFluidKey.toStack(1));
     }
 
     @Override
     public boolean testRS(ResourceAmount resourceAmount) {
-        if (!APAddon.REFINEDSTORAGE.isLoaded()) {
-            return false;
-        }
-
         if (resourceAmount.resource() instanceof FluidResource fluidResource) {
             return test(VariantUtil.toFluidStack(fluidResource, 1));
         }

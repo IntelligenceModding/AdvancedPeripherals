@@ -213,7 +213,7 @@ public class AECraftJob extends BasicCraftJob {
 
         ICraftingService craftingService = grid.getService(ICraftingService.class);
 
-        if (!craftingService.isCraftable(toCraft.what())) {
+        if (!AEApi.isCraftable(craftingService, toCraft.what())) {
             fireEvent(true, StatusConstants.NOT_CRAFTABLE);
             calculationNotSuccessful = true;
             return;
