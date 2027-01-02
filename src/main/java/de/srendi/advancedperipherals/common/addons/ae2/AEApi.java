@@ -483,6 +483,10 @@ public class AEApi {
     }
 
     public static Map<String, Object> parseCraftingCPU(ICraftingCPU cpu, boolean recursive) {
+        return parseCraftingCPU(cpu, recursive, null);
+    }
+
+    public static Map<String, Object> parseCraftingCPU(ICraftingCPU cpu, boolean recursive, @Nullable AECraftJob craftJob) {
         Map<String, Object> properties = new HashMap<>();
         long storage = cpu.getAvailableStorage();
         int coProcessors = cpu.getCoProcessors();
@@ -491,7 +495,8 @@ public class AEApi {
         properties.put("coProcessors", coProcessors);
         properties.put("isBusy", isBusy);
         if (!recursive) {
-            properties.put("craftingJob", cpu.getJobStatus() != null ? parseCraftingJob(cpu.getJobStatus(), null, null) : null);
+            CraftingJobStatus status = cpu.getJobStatus();
+            properties.put("craftingJob", status != null ? parseCraftingJob(status, craftJob, cpu, true) : null);
         }
         properties.put("name", cpu.getName() != null ? cpu.getName().getString() : "Unnamed");
         properties.put("selectionMode", cpu.getSelectionMode().toString());
@@ -500,6 +505,10 @@ public class AEApi {
     }
 
     public static Object parseCraftingJob(CraftingJobStatus status, @Nullable AECraftJob craftJob, @Nullable ICraftingCPU cpu) {
+        return parseCraftingJob(status, craftJob, cpu, false);
+    }
+
+    public static Object parseCraftingJob(CraftingJobStatus status, @Nullable AECraftJob craftJob, @Nullable ICraftingCPU cpu, boolean recursive) {
         Map<String, Object> properties = new HashMap<>();
 
         properties.put("id", craftJob == null ? -1 : craftJob.getId());
@@ -508,7 +517,9 @@ public class AEApi {
         properties.put("resource", parseGenericStack(status.crafting()));
 
         if (cpu != null) {
-            properties.put("cpu", parseCraftingCPU(cpu, true));
+            if (!recursive) {
+                properties.put("cpu", parseCraftingCPU(cpu, true));
+            }
             ICpuWrapper wrapped = ICpuWrapper.of(cpu);
             if (wrapped != null) {
                 long crafted = craftingAmount - wrapped.getToCraft(status.crafting().what());
