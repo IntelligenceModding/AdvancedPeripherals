@@ -1,6 +1,6 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
-import appeng.api.stacks.GenericStack;
+import appeng.api.stacks.AEKey;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.mekanism.ChemicalResource;
 import dan200.computercraft.api.lua.LuaException;
@@ -80,20 +80,18 @@ public class ChemicalFilter extends GenericFilter<ChemicalStack> {
     }
 
     @Override
-    public boolean testAE(GenericStack genericStack) {
+    public boolean testAE(AEKey key) {
         if (!APAddon.APP_MEKANISTICS.isLoaded()) {
             return false;
         }
-        if (genericStack != null && genericStack.what() instanceof MekanismKey mekanismKey) {
-            return test(mekanismKey.getStack());
-        }
-        return false;
+        return key instanceof MekanismKey mekanismKey && test(mekanismKey.getStack());
     }
 
     @Override
     public boolean testRS(ResourceAmount resourceAmount) {
-        if (!APAddon.REFINEDSTORAGE_MEKANISM.isLoaded())
+        if (!APAddon.REFINEDSTORAGE_MEKANISM.isLoaded()) {
             return false;
+        }
         if (resourceAmount.resource() instanceof ChemicalResource chemicalResource) {
             return test(RSMekanismApi.resourceToChemicalStack(chemicalResource));
         }

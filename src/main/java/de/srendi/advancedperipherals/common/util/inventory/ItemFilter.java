@@ -1,14 +1,13 @@
 package de.srendi.advancedperipherals.common.util.inventory;
 
 import appeng.api.stacks.AEItemKey;
-import appeng.api.stacks.GenericStack;
+import appeng.api.stacks.AEKey;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.common.support.resource.ItemResource;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaTable;
 import dan200.computercraft.api.lua.LuaValues;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
-import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.util.DataComponentUtil;
 import de.srendi.advancedperipherals.common.util.FingerprintUtil;
 import de.srendi.advancedperipherals.common.util.NBTUtil;
@@ -110,21 +109,12 @@ public class ItemFilter extends GenericFilter<ItemStack> {
     }
 
     @Override
-    public boolean testAE(GenericStack genericStack) {
-        if (!APAddon.AE2.isLoaded())
-            return false;
-
-        if (genericStack.what() instanceof AEItemKey aeItemKey) {
-            return test(aeItemKey.toStack());
-        }
-        return false;
+    public boolean testAE(AEKey key) {
+        return key instanceof AEItemKey aeItemKey && test(aeItemKey.getReadOnlyStack());
     }
 
     @Override
     public boolean testRS(ResourceAmount resourceAmount) {
-        if (!APAddon.REFINEDSTORAGE.isLoaded())
-            return false;
-
         if (resourceAmount.resource() instanceof ItemResource itemResource) {
             return test(itemResource.toItemStack(1));
         }

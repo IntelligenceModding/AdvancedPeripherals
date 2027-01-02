@@ -230,32 +230,32 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
 
     @Override
     public MethodResult getItemsImpl(ItemFilter filter) throws LuaException {
-        return MethodResult.of(AEApi.listItems(AEApi.getMonitor(node), getCraftingService(), filter));
+        return MethodResult.of(AEApi.list(AEApi.getMonitor(node), getCraftingService(), filter));
     }
 
     @Override
     public MethodResult getFluidsImpl(FluidFilter filter) throws LuaException {
-        return MethodResult.of(AEApi.listFluids(AEApi.getMonitor(node), getCraftingService(), filter));
+        return MethodResult.of(AEApi.list(AEApi.getMonitor(node), getCraftingService(), filter));
     }
 
     @Override
     public MethodResult getChemicalsImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        return MethodResult.of(AEMekanismApi.listChemicals(AEApi.getMonitor(node), getCraftingService(), (ChemicalFilter) filter));
+        return MethodResult.of(AEApi.list(AEApi.getMonitor(node), getCraftingService(), (ChemicalFilter) filter));
     }
 
     @Override
     public MethodResult getCraftableItemsImpl(ItemFilter filter) throws LuaException {
-        return MethodResult.of(AEApi.listCraftableItems(AEApi.getMonitor(node), getCraftingService(), filter));
+        return MethodResult.of(AEApi.listCraftable(AEApi.getMonitor(node), getCraftingService(), filter));
     }
 
     @Override
     public MethodResult getCraftableFluidsImpl(FluidFilter filter) throws LuaException {
-        return MethodResult.of(AEApi.listCraftableFluids(AEApi.getMonitor(node), getCraftingService(), filter));
+        return MethodResult.of(AEApi.listCraftable(AEApi.getMonitor(node), getCraftingService(), filter));
     }
 
     @Override
     public MethodResult getCraftableChemicalsImpl(Object /*ChemicalFilter*/ filter) throws LuaException {
-        return MethodResult.of(AEMekanismApi.listCraftableChemicals(AEApi.getMonitor(node), getCraftingService(), (ChemicalFilter) filter));
+        return MethodResult.of(AEApi.listCraftable(AEApi.getMonitor(node), getCraftingService(), (ChemicalFilter) filter));
     }
 
     @Override
@@ -510,7 +510,7 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
         int canceled = 0;
         for (ICraftingCPU cpu : craftingService.getCpus()) {
             CraftingJobStatus status = cpu.getJobStatus();
-            if (status != null && filter.testAE(status.crafting())) {
+            if (status != null && filter.testAE(status.crafting().what())) {
                 cpu.cancelJob();
                 canceled++;
             }
@@ -520,7 +520,7 @@ public class MEBridgePeripheral extends AbstractStorageSystemPeripheral<StorageS
 
     @Override
     public boolean isCraftableImpl(GenericFilter<?> filter) throws LuaException {
-        return AEApi.isCraftable(getCraftingService(), filter);
+        return AEApi.filterCraftable(getCraftingService(), filter);
     }
 
     @Override
